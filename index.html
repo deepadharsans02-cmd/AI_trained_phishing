@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishGuard | URL Security</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">PHISH<span>GUARD</span></div>
+
+    <div class="status">
+        <span class="dot"></span>
+        OFFLINE SECURITY SYSTEM
+    </div>
+</header>
+
+<main>
+
+<!-- HERO SECTION -->
+
+<section class="hero">
+
+    <p class="tag">CYBERSECURITY ANALYSIS PLATFORM</p>
+
+    <h1>Protect Yourself From <span>Phishing.</span></h1>
+
+    <p class="subtitle">
+        Analyze suspicious URLs and identify potential phishing
+        threats using our offline detection engine.
+    </p>
+
+    <form class="scanner" method="POST">
+
+        <label for="url">ENTER WEBSITE URL</label>
+
+        <input
+            type="text"
+            id="url"
+            name="url"
+            placeholder="https://example.com/login"
+            required
+        >
+
+        <button type="submit">ANALYZE URL →</button>
+
+    </form>
+
+    <p class="note">
+        Your URL analysis runs locally on this system.
+    </p>
+
+</section>
+
+
+<!-- INPUT ERROR -->
+
+{% if error %}
+<section class="bottom">
+    <h3>INPUT ERROR</h3>
+    <p>{{ error }}</p>
+</section>
+{% endif %}
+
+
+<!-- PROFESSIONAL SECURITY SCAN REPORT -->
+
+{% if result %}
+
+<section class="scan-report">
+
+    <!-- REPORT HEADER -->
+
+    <div class="report-header">
+
+        <div>
+            <p class="report-label">
+                PHISHGUARD / ANALYSIS ENGINE
+            </p>
+
+            <h2>Security Scan Report</h2>
+        </div>
+
+        <span class="scan-status">
+            ● ANALYSIS COMPLETE
+        </span>
+
+    </div>
+
+
+    <!-- TARGET URL -->
+
+    <div class="target-section">
+
+        <p class="section-label">TARGET URL</p>
+
+        <h3>{{ result.url }}</h3>
+
+    </div>
+
+
+    <!-- RISK OVERVIEW -->
+
+    <div class="risk-overview">
+
+        <div class="score-panel">
+
+            <p class="section-label">THREAT SCORE</p>
+
+            <div class="score-number">
+                {{ result.score }}<span>/100</span>
+            </div>
+
+            <div class="score-track">
+
+                <div
+                    class="score-fill"
+                    style="width: 0%;"
+                ></div>
+
+            </div>
+
+            <p class="score-caption">
+                Calculated risk score
+            </p>
+
+        </div>
+
+
+        <div class="classification-panel">
+
+            <p class="section-label">
+                RISK CLASSIFICATION
+            </p>
+
+            <div class="risk-badge">
+                {{ result.risk_level }}
+            </div>
+
+            <p class="score-caption">
+                Based on detected URL indicators
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="report-divider"></div>
+
+
+    <!-- THREAT INDICATORS -->
+
+    <div class="indicator-section">
+
+        <div class="section-heading">
+
+            <h3>Threat Indicators</h3>
+
+            <span>
+                {{ result.reasons|length }} INDICATORS
+            </span>
+
+        </div>
+
+
+        {% if result.reasons %}
+
+            {% for reason in result.reasons %}
+
+            <div class="indicator-row">
+
+                <span class="indicator-icon">!</span>
+
+                <p>{{ reason }}</p>
+
+                <span class="indicator-status">
+                    DETECTED
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="clean-message">
+                No suspicious indicators detected by current rules.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="report-divider"></div>
+
+
+    <!-- KEYWORD INTELLIGENCE -->
+
+    <div class="keyword-section">
+
+        <div class="section-heading">
+
+            <h3>Keyword Intelligence</h3>
+
+            <span>
+                {{ result.keywords|length }} MATCHES
+            </span>
+
+        </div>
+
+
+        {% if result.keywords %}
+
+            <div class="keyword-list">
+
+                {% for keyword in result.keywords %}
+
+                    <span class="keyword-tag">
+                        {{ keyword }}
+                    </span>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="clean-message">
+                No suspicious keywords detected.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="report-divider"></div>
+
+
+    <!-- FEATURE EXTRACTION -->
+
+    <details class="feature-details">
+
+        <summary>
+
+            <span>Feature Extraction</span>
+
+            <span class="feature-count">
+                {{ result.features|length }} FEATURES
+            </span>
+
+        </summary>
+
+
+        <div class="feature-grid">
+
+            {% for name, value in result.features.items() %}
+
+                <div class="feature-item">
+
+                    <span>{{ name }}</span>
+
+                    <strong>{{ value }}</strong>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </details>
+
+
+    <p class="report-disclaimer">
+        Analysis is based on locally extracted URL features
+        and configured detection rules. A low risk score
+        does not guarantee that a website is safe.
+    </p>
+
+</section>
+
+{% endif %}
+
+
+<!-- DASHBOARD CARDS -->
+
+<section class="cards">
+
+    <div class="card">
+
+        <p>SYSTEM STATUS</p>
+
+        <h2 class="green">ACTIVE</h2>
+
+        <small>Offline detection engine</small>
+
+    </div>
+
+
+    <div class="card">
+
+        <p>LAST RISK SCORE</p>
+
+        {% if result %}
+
+            <h2>{{ result.score }} / 100</h2>
+
+            <small>{{ result.risk_level }}</small>
+
+        {% else %}
+
+            <h2>-- / 100</h2>
+
+            <small>Awaiting URL scan</small>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="card">
+
+        <p>TOTAL URL SCANS</p>
+
+        <h2>{{ total_scans }}</h2>
+
+        <small>URLs analyzed in this session</small>
+
+    </div>
+
+</section>
+
+
+<!-- SECURITY ANALYSIS -->
+
+<section class="bottom">
+
+    <h3>SECURITY ANALYSIS</h3>
+
+    <p>
+        PhishGuard examines URL characteristics,
+        suspicious keywords and structural indicators
+        to calculate a preliminary risk score.
+    </p>
+
+</section>
+
+
+</main>
+
+
+<!-- FOOTER -->
+
+<footer>
+
+    PHISHGUARD © 2026 | OFFLINE URL SECURITY PORTAL
+
+</footer>
+
+
+</body>
+</html>
