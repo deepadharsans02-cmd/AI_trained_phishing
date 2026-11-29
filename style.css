@@ -546,3 +546,88 @@ footer {
         flex-wrap: wrap;
     }
 }
+
+/* Scan History Page */
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+
+.container h2 {
+    margin-bottom: 20px;
+    color: #e8f0ff;
+}
+
+.history-back {
+    display: inline-block;
+    margin-bottom: 25px;
+    padding: 10px 18px;
+    background: #1769ff;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.history-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #101b30;
+    color: #e8f0ff;
+}
+
+.history-table th,
+.history-table td {
+    padding: 14px;
+    border: 1px solid #263650;
+    text-align: left;
+}
+
+.history-table th {
+    background: #172a48;
+    color: #62a0ff;
+}
+
+.history-table tr:hover {
+    background: #192943;
+}
+.history-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #1769ff;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.history-btn:hover {
+    background: #0d50cc;
+}
+.pdf-download-section {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.pdf-download-btn {
+    display: inline-block;
+    padding: 14px 28px;
+    background: #1677ff;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+.pdf-download-btn:hover {
+    background: #0958c9;
+    transform: translateY(-2px);
+}
