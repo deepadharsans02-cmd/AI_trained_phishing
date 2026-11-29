@@ -1,81 +1,150 @@
 
+import os
 import re
-
-# Suspicious keywords and their risk weights
-SUSPICIOUS_KEYWORDS = {
-    "urgent": 10,
-    "immediately": 10,
-    "click here": 15,
-    "verify your account": 20,
-    "account blocked": 20,
-    "won": 10,
-    "prize": 15,
-    "lottery": 20,
-    "claim": 10,
-    "free gift": 15,
-    "bank details": 20,
-    "otp": 15,
-    "password": 15,
-    "upi": 10,
-    "send money": 20,
-    "transfer money": 20,
-    "suspended": 15,
-    "limited time": 10,
-    "kyc": 10
-}
+import math
+import pickle
 
 
-def detect_message(message):
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-    message = message.lower()
 
-    score = 0
-    detected_keywords = []
-    reasons = []
+def tokenize(text):
+    return re.findall(r"[a-z0-9]+", text.lower())
 
-    # Keyword analysis
-    for keyword, weight in SUSPICIOUS_KEYWORDS.items():
 
-        if keyword in message:
-            score += weight
-            detected_keywords.append(keyword)
-            reasons.append(f"Suspicious keyword detected: {keyword}")
+def load_model(filename):
 
-    # URL presence check
-    urls = re.findall(r'https?://\S+|www\.\S+', message)
+    model_path = os.path.join(BASE_DIR, filename)
 
-    if urls:
-        score += 15
-        reasons.append("Message contains a link")
+    with open(model_path, "rb") as file:
+        return pickle.load(file)
 
-    # Final risk score
-    score = min(score, 100)
 
-    if score >= 60:
-        risk_level = "HIGH RISK"
-    elif score >= 30:
-        risk_level = "MEDIUM RISK"
-    else:
-        risk_level = "LOW RISK"
+def predict(text, model):
 
-    return {
-        "risk_score": score,
-        "risk_level": risk_level,
-        "detected_keywords": detected_keywords,
-        "reasons": reasons
+    words = tokenize(text)
+
+    vocabulary = model["vocabulary"]
+    class_counts = model["class_document_count"]
+    word_counts = model["word_counts"]
+    total_words = model["total_words"]
+
+    alpha = model["alpha"]
+    total_documents = model["total_documents"]
+
+    scores = {}
+
+    # Calculate probability for each class
+    for label in (0, 1):
+
+        class_documents = class_counts.get(label, 0)
+
+        if class_documents == 0:
+            scores[label] = float("-inf")
+            continue
+
+        # Prior probability
+        score = math.log(class_documents / total_documents)
+
+        # Word probability with Laplace smoothing
+        denominator = total_words.get(label, 0) + (
+            alpha * len(vocabulary)
+        )
+
+        for word in words:
+
+            count = word_counts.get(label, {}).get(word, 0)
+
+            probability = (count + alpha) / denominator
+
+            score += math.log(probability)
+
+        scores[label] = score
+
+    # Convert log scores into normalized probabilities
+    max_score = max(scores.values())
+
+    probabilities = {
+        label: math.exp(score - max_score)
+        for label, score in scores.items()
     }
 
+    total = sum(probabilities.values())
 
-# Testing
-if __name__ == "__main__":
+    probabilities = {
+        label: value / total
+        for label, value in probabilities.items()
+    }
 
-    sample = "Congratulations! You won a prize. Click here immediately!"
+    predicted_label = max(
+        probabilities,
+        key=probabilities.get
+    )
 
-    result = detect_message(sample)
+    return predicted_label, probabilities
 
-    print("MESSAGE SCAM DETECTION")
-    print("---------------------")
-    print("Risk Score:", result["risk_score"])
-    print("Risk Level:", result["risk_level"])
-    print("Detected Keywords:", result["detected_keywords"])
-    print("Reasons:", result["reasons"])
+
+# Load both trained models
+url_model = load_model("url_model.pkl")
+message_model = load_model("message_model.pkl")
+
+
+print("\n================================")
+print("     PHISHGUARD ML PREDICTION")
+print("================================")
+
+while True:
+
+    print("\n1. URL Prediction")
+    print("2. Message Prediction")
+    print("3. Exit")
+
+    choice = input("\nEnter your choice: ").strip()
+
+    if choice == "3":
+        print("\nPrediction testing completed!")
+        break
+
+    elif choice == "1":
+
+        text = input("\nEnter URL: ").strip()
+
+        if not text:
+            print("Please enter a URL.")
+            continue
+
+        label, probabilities = predict(text, url_model)
+
+    elif choice == "2":
+
+        text = input("\nEnter Message: ").strip()
+
+        if not text:
+            print("Please enter a message.")
+            continue
+
+        label, probabilities = predict(text, message_model)
+
+    else:
+
+        print("Invalid choice. Try again.")
+        continue
+
+    print("\n--------- PREDICTION RESULT ---------")
+
+    if label == 1:
+        print("Prediction: PHISHING / SCAM")
+    else:
+        print("Prediction: LEGITIMATE / NORMAL")
+
+    print(
+        "Normal probability:",
+        round(probabilities[0] * 100, 2), "%"
+    )
+
+    print(
+        "Phishing probability:",
+        round(probabilities[1] * 100, 2), "%"
+    )
+
+    print("-------------------------------------")
