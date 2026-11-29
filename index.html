@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>PhishGuard | URL Security</title>
+    <title>PhishGuard | Security Portal</title>
 
     <link rel="stylesheet"
     href="{{ url_for('static', filename='style.css') }}">
@@ -20,24 +20,54 @@
         <span class="dot"></span>
         OFFLINE SECURITY SYSTEM
     </div>
+
+    <a href="/history" class="history-btn">
+        Scan History
+    </a>
 </header>
 
 <main>
-
-<!-- HERO SECTION -->
 
 <section class="hero">
 
     <p class="tag">CYBERSECURITY ANALYSIS PLATFORM</p>
 
-    <h1>Protect Yourself From <span>Phishing.</span></h1>
+    <h1>Protect Yourself From <span>Digital Threats.</span></h1>
 
     <p class="subtitle">
-        Analyze suspicious URLs and identify potential phishing
-        threats using our offline detection engine.
+        Analyze suspicious URLs and messages to identify
+        potential phishing, scam and fraud threats.
     </p>
 
-    <form class="scanner" method="POST">
+    <!-- SCANNER SELECTION -->
+
+    <div class="scanner-tabs">
+
+        <button type="button"
+                class="tab-btn active"
+                id="urlTab"
+                onclick="showScanner('url')">
+            URL SCANNER
+        </button>
+
+        <button type="button"
+                class="tab-btn"
+                id="messageTab"
+                onclick="showScanner('message')">
+            MESSAGE SCANNER
+        </button>
+
+    </div>
+
+    <!-- URL SCANNER -->
+
+    <form class="scanner"
+          id="urlScanner"
+          method="POST">
+
+        <input type="hidden"
+               name="scan_type"
+               value="url">
 
         <label for="url">ENTER WEBSITE URL</label>
 
@@ -53,24 +83,49 @@
 
     </form>
 
+    <!-- MESSAGE SCANNER -->
+
+    <form class="scanner"
+          id="messageScanner"
+          method="POST"
+          style="display:none;">
+
+        <input type="hidden"
+               name="scan_type"
+               value="message">
+
+        <label for="message">ENTER EMAIL OR MESSAGE</label>
+
+        <textarea
+            id="message"
+            name="message"
+            rows="5"
+            placeholder="Paste your suspicious email, SMS or WhatsApp message here..."
+            required
+        ></textarea>
+
+        <button type="submit">ANALYZE MESSAGE →</button>
+
+    </form>
+
     <p class="note">
-        Your URL analysis runs locally on this system.
+        Your analysis runs locally on this system.
     </p>
 
 </section>
 
-
 <!-- INPUT ERROR -->
 
 {% if error %}
+
 <section class="bottom">
     <h3>INPUT ERROR</h3>
     <p>{{ error }}</p>
 </section>
+
 {% endif %}
 
-
-<!-- PROFESSIONAL SECURITY SCAN REPORT -->
+<!-- SCAN REPORT -->
 
 {% if result %}
 
@@ -94,17 +149,27 @@
 
     </div>
 
-
-    <!-- TARGET URL -->
+    <!-- SCAN TARGET -->
 
     <div class="target-section">
 
-        <p class="section-label">TARGET URL</p>
+        {% if result.type == "url" %}
 
-        <h3>{{ result.url }}</h3>
+            <p class="section-label">TARGET URL</p>
+
+            <h3>{{ result.url }}</h3>
+
+        {% else %}
+
+            <p class="section-label">ANALYZED MESSAGE</p>
+
+            <h3 class="message-preview">
+                {{ result.message }}
+            </h3>
+
+        {% endif %}
 
     </div>
-
 
     <!-- RISK OVERVIEW -->
 
@@ -122,8 +187,8 @@
 
                 <div
                     class="score-fill"
-                    style="width: 0%;"
-                ></div>
+                    data-score="{{ result.score }}">
+                </div>
 
             </div>
 
@@ -132,7 +197,6 @@
             </p>
 
         </div>
-
 
         <div class="classification-panel">
 
@@ -145,31 +209,28 @@
             </div>
 
             <p class="score-caption">
-                Based on detected URL indicators
+                Based on detected indicators
             </p>
 
         </div>
 
     </div>
 
-
     <div class="report-divider"></div>
 
-
-    <!-- THREAT INDICATORS -->
+    <!-- DETECTION REASONS -->
 
     <div class="indicator-section">
 
         <div class="section-heading">
 
-            <h3>Threat Indicators</h3>
+            <h3>Detection Reasons</h3>
 
             <span>
                 {{ result.reasons|length }} INDICATORS
             </span>
 
         </div>
-
 
         {% if result.reasons %}
 
@@ -199,9 +260,7 @@
 
     </div>
 
-
     <div class="report-divider"></div>
-
 
     <!-- KEYWORD INTELLIGENCE -->
 
@@ -216,7 +275,6 @@
             </span>
 
         </div>
-
 
         {% if result.keywords %}
 
@@ -242,11 +300,11 @@
 
     </div>
 
+    <!-- URL FEATURES ONLY -->
+
+    {% if result.type == "url" %}
 
     <div class="report-divider"></div>
-
-
-    <!-- FEATURE EXTRACTION -->
 
     <details class="feature-details">
 
@@ -259,7 +317,6 @@
             </span>
 
         </summary>
-
 
         <div class="feature-grid">
 
@@ -279,17 +336,27 @@
 
     </details>
 
+    {% endif %}
 
     <p class="report-disclaimer">
-        Analysis is based on locally extracted URL features
-        and configured detection rules. A low risk score
-        does not guarantee that a website is safe.
+        Analysis is based on locally configured detection rules.
+        A low risk score does not guarantee that a URL or message is safe.
     </p>
+
+    <!-- PDF DOWNLOAD BUTTON -->
+
+    <div class="pdf-download-section">
+
+        <a href="{{ url_for('download_report') }}"
+           class="pdf-download-btn">
+            DOWNLOAD PDF REPORT ↓
+        </a>
+
+    </div>
 
 </section>
 
 {% endif %}
-
 
 <!-- DASHBOARD CARDS -->
 
@@ -305,7 +372,6 @@
 
     </div>
 
-
     <div class="card">
 
         <p>LAST RISK SCORE</p>
@@ -320,25 +386,23 @@
 
             <h2>-- / 100</h2>
 
-            <small>Awaiting URL scan</small>
+            <small>Awaiting scan</small>
 
         {% endif %}
 
     </div>
 
-
     <div class="card">
 
-        <p>TOTAL URL SCANS</p>
+        <p>TOTAL SCANS</p>
 
         <h2>{{ total_scans }}</h2>
 
-        <small>URLs analyzed in this session</small>
+        <small>URLs and messages analyzed</small>
 
     </div>
 
 </section>
-
 
 <!-- SECURITY ANALYSIS -->
 
@@ -348,24 +412,79 @@
 
     <p>
         PhishGuard examines URL characteristics,
-        suspicious keywords and structural indicators
+        suspicious keywords and message patterns
         to calculate a preliminary risk score.
     </p>
 
 </section>
 
-
 </main>
-
 
 <!-- FOOTER -->
 
 <footer>
 
-    PHISHGUARD © 2026 | OFFLINE URL SECURITY PORTAL
+    PHISHGUARD © 2026 | OFFLINE SECURITY PORTAL
 
 </footer>
 
+<!-- SCANNER SWITCHING -->
+
+<script>
+
+function showScanner(type) {
+
+    const urlScanner = document.getElementById("urlScanner");
+
+    const messageScanner = document.getElementById("messageScanner");
+
+    const urlTab = document.getElementById("urlTab");
+
+    const messageTab = document.getElementById("messageTab");
+
+    if (type === "url") {
+
+        urlScanner.style.display = "flex";
+
+        messageScanner.style.display = "none";
+
+        urlTab.classList.add("active");
+
+        messageTab.classList.remove("active");
+
+        document.getElementById("url").required = true;
+
+        document.getElementById("message").required = false;
+
+    }
+
+    else {
+
+        urlScanner.style.display = "none";
+
+        messageScanner.style.display = "flex";
+
+        messageTab.classList.add("active");
+
+        urlTab.classList.remove("active");
+
+        document.getElementById("url").required = false;
+
+        document.getElementById("message").required = true;
+
+    }
+
+}
+
+// Risk score progress bar
+
+document.querySelectorAll(".score-fill").forEach(function(bar) {
+
+    bar.style.width = bar.dataset.score + "%";
+
+});
+
+</script>
 
 </body>
 </html>
