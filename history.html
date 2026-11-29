@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishGuard - Scan History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header>
+        <h1>PHISHGUARD</h1>
+        <p>Scan History</p>
+    </header>
+
+    <main class="container">
+
+        <h2>Previous Scan Records</h2>
+
+        <a href="/" class="history-back">Back to Scanner</a>
+
+        {% if records %}
+
+        <div class="history-table-wrapper">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Type</th>
+                        <th>Scanned Item</th>
+                        <th>Score</th>
+                        <th>Risk Level</th>
+                        <th>Date & Time</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+                        <td>{{ record[0] }}</td>
+                        <td>{{ record[1] }}</td>
+                        <td>{{ record[2] }}</td>
+                        <td>{{ record[3] }}/100</td>
+                        <td>{{ record[4] }}</td>
+                        <td>{{ record[5] }}</td>
+
+                        <td>
+                            <a href="{{ url_for('download_history_report', scan_id=record[0]) }}"
+                               class="pdf-download-btn">
+                                Download PDF
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No scan history available.</p>
+
+        {% endif %}
+
+    </main>
+
+</body>
+</html>
