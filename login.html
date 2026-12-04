@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishGuard - Secure Login</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <div class="logo">PHISH<span>GUARD</span></div>
+    <div class="status">
+        <span class="dot"></span> OFFLINE SECURITY SYSTEM
+    </div>
+</header>
+
+<main class="auth-container">
+
+    <div class="auth-card">
+
+        <div class="auth-brand">◈ PHISHGUARD SECURITY</div>
+
+        <h2>Welcome Back</h2>
+
+        <p class="auth-subtitle">
+            Your digital protection starts here.
+            Login to continue.
+        </p>
+
+        {% if error %}
+        <div class="auth-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+
+            <label>USERNAME</label>
+
+            <input
+                type="text"
+                name="username"
+                placeholder="Enter your username"
+                required
+                autocomplete="username"
+            >
+
+            <label>PASSWORD</label>
+
+            <div class="password-wrap">
+
+                <input
+                    type="password"
+                    id="loginPassword"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                    autocomplete="current-password"
+                >
+
+                <button
+                    type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('loginPassword', this)"
+                    aria-label="Show password">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="21"
+                        height="21"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                        <circle cx="12" cy="12" r="3"/>
+
+                    </svg>
+
+                </button>
+
+            </div>
+
+            <button type="submit">
+                LOGIN TO PHISHGUARD
+            </button>
+
+        </form>
+
+        <p class="auth-link">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">
+                Create Account
+            </a>
+        </p>
+
+    </div>
+
+</main>
+
+<footer>
+    PHISHGUARD | OFFLINE DIGITAL SECURITY SYSTEM
+</footer>
+
+<script>
+function togglePassword(inputId, button) {
+
+    const password = document.getElementById(inputId);
+    const icon = button.querySelector("svg");
+
+    if (password.type === "password") {
+
+        password.type = "text";
+
+        button.setAttribute("aria-label", "Hide password");
+
+        icon.innerHTML = `
+            <path d="M3 3L21 21"/>
+            <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+            <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a15 15 0 0 1-3 3.8"/>
+            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 0 0 4-.8"/>
+        `;
+
+    } else {
+
+        password.type = "password";
+
+        button.setAttribute("aria-label", "Show password");
+
+        icon.innerHTML = `
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+            <circle cx="12" cy="12" r="3"/>
+        `;
+    }
+}
+</script>
+
+</body>
+</html>
+    
