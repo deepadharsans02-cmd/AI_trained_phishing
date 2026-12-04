@@ -1,15 +1,28 @@
 
-from flask import Flask, render_template, request, send_file
+from flask import (
+    Flask, render_template, request,
+    send_file, redirect, url_for,
+    session, flash
+)
+
+from functools import wraps
+from werkzeug.security import (
+    generate_password_hash,
+    check_password_hash
+)
+from urllib.parse import urlparse
+
 from feature_extractor import extract_features
 from risk_engine import calculate_risk
 from message_detector import detect_message
-from urllib.parse import urlparse
 
 from history_db import (
     initialize_db,
     save_scan,
     get_history,
-    get_scan_by_id
+    get_scan_by_id,
+    create_user,
+    get_user_by_username
 )
 
 from pdf_report import generate_report
@@ -17,17 +30,115 @@ from pdf_report import generate_report
 
 app = Flask(__name__)
 
+# Change this to a private random secret before final deployment
+app.secret_key = "phishguard_local_secret_change_this"
+
 initialize_db()
 
-total_scans = 0
-latest_scan_result = None
+
+# LOGIN PROTECTION
+def login_required(function):
+
+    @wraps(function)
+    def wrapper(*args, **kwargs):
+
+        if "user_id" not in session:
+            return redirect(url_for("login"))
+
+        return function(*args, **kwargs)
+
+    return wrapper
 
 
-# HOME PAGE
+# REGISTRATION
+@app.route("/register", methods=["GET", "POST"])
+def register():
+
+    error = None
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm_password = request.form.get(
+            "confirm_password", ""
+        )
+
+        if not username or not password or not confirm_password:
+            error = "Please fill all fields."
+
+        elif len(username) < 3:
+            error = "Username must contain at least 3 characters."
+
+        elif len(password) < 8:
+            error = "Password must contain at least 8 characters."
+
+        elif password != confirm_password:
+            error = "Passwords do not match."
+
+        else:
+
+            password_hash = generate_password_hash(password)
+
+            if create_user(username, password_hash):
+
+                return redirect(url_for("login"))
+
+            else:
+
+                error = "Username already exists."
+
+    return render_template(
+        "register.html",
+        error=error
+    )
+
+
+# LOGIN
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    error = None
+
+    if request.method == "POST":
+
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        user = get_user_by_username(username)
+
+        if user and check_password_hash(user[2], password):
+
+            session.clear()
+            session["user_id"] = user[0]
+            session["username"] = user[1]
+
+            return redirect(url_for("home"))
+
+        else:
+
+            error = "Invalid username or password."
+
+    return render_template(
+        "login.html",
+        error=error
+    )
+
+
+# LOGOUT
+@app.route("/logout")
+@login_required
+def logout():
+
+    session.clear()
+
+    return redirect(url_for("login"))
+
+
+# HOME PAGE / SCANNER
 @app.route("/", methods=["GET", "POST"])
+@login_required
 def home():
-
-    global total_scans, latest_scan_result
 
     result = None
     error = None
@@ -97,11 +208,10 @@ def home():
 
                 raise ValueError("Invalid scan type.")
 
-            # SAVE LATEST RESULT
-            latest_scan_result = result
+            # SAVE RESULT IN SESSION
+            session["latest_scan_result"] = result
 
-            total_scans += 1
-
+            # SAVE USER-WISE HISTORY
             scanned_item = (
                 url if scan_type == "url" else message
             )
@@ -110,7 +220,8 @@ def home():
                 scan_type,
                 scanned_item,
                 result["score"],
-                result["risk_level"]
+                result["risk_level"],
+                session["user_id"]
             )
 
         except ValueError as e:
@@ -121,16 +232,17 @@ def home():
         "index.html",
         result=result,
         error=error,
-        total_scans=total_scans,
+        total_scans=len(get_history(session["user_id"])),
         scan_type=scan_type
     )
 
 
-# SCAN HISTORY PAGE
+# SCAN HISTORY
 @app.route("/history")
+@login_required
 def history():
 
-    records = get_history()
+    records = get_history(session["user_id"])
 
     return render_template(
         "history.html",
@@ -140,12 +252,13 @@ def history():
 
 # MAIN SCAN PDF DOWNLOAD
 @app.route("/download-report")
+@login_required
 def download_report():
 
-    if not latest_scan_result:
-        return "No scan result available.", 400
+    result = session.get("latest_scan_result")
 
-    result = latest_scan_result
+    if not result:
+        return "No scan result available.", 400
 
     scan_type = result["type"]
 
@@ -172,9 +285,13 @@ def download_report():
 
 # INDIVIDUAL HISTORY PDF DOWNLOAD
 @app.route("/download-history-report/<int:scan_id>")
+@login_required
 def download_history_report(scan_id):
 
-    record = get_scan_by_id(scan_id)
+    record = get_scan_by_id(
+        scan_id,
+        session["user_id"]
+    )
 
     if record is None:
         return "Scan record not found.", 404
@@ -209,7 +326,6 @@ def download_history_report(scan_id):
 
         return "Invalid scan type.", 400
 
-    # GENERATE INDIVIDUAL PDF
     filepath = generate_report(
         scan_type,
         scanned_item,
