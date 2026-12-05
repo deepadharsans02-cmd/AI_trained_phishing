@@ -14,6 +14,7 @@
 <body>
 
 <header>
+
     <div class="logo">PHISH<span>GUARD</span></div>
 
     <div class="status">
@@ -21,11 +22,16 @@
         OFFLINE SECURITY SYSTEM
     </div>
 
-    <a href="/history" class="history-btn">
-        Scan History<a href="{{ url_for('logout') }}" class="logout-btn">
-    LOGOUT
-</a>
-    </a>
+    <div class="header-actions">
+        <a href="{{ url_for('history') }}" class="history-btn">
+            SCAN HISTORY
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            LOGOUT
+        </a>
+    </div>
+
 </header>
 
 <main>
@@ -37,11 +43,11 @@
     <h1>Protect Yourself From <span>Digital Threats.</span></h1>
 
     <p class="subtitle">
-        Analyze suspicious URLs and messages to identify
+        Analyze suspicious URLs, messages and QR codes to identify
         potential phishing, scam and fraud threats.
     </p>
 
-    <!-- SCANNER SELECTION -->
+    <!-- SCANNER TABS -->
 
     <div class="scanner-tabs">
 
@@ -57,6 +63,13 @@
                 id="messageTab"
                 onclick="showScanner('message')">
             MESSAGE SCANNER
+        </button>
+
+        <button type="button"
+                class="tab-btn"
+                id="qrTab"
+                onclick="showScanner('qr')">
+            QR SCANNER
         </button>
 
     </div>
@@ -81,7 +94,9 @@
             required
         >
 
-        <button type="submit">ANALYZE URL →</button>
+        <button type="submit">
+            ANALYZE URL →
+        </button>
 
     </form>
 
@@ -106,7 +121,58 @@
             required
         ></textarea>
 
-        <button type="submit">ANALYZE MESSAGE →</button>
+        <button type="submit">
+            ANALYZE MESSAGE →
+        </button>
+
+    </form>
+
+    <!-- QR CODE SCANNER -->
+
+    <form class="qr-scanner"
+          id="qrScanner"
+          method="POST"
+          enctype="multipart/form-data"
+          style="display:none;">
+
+        <input type="hidden"
+               name="scan_type"
+               value="qr">
+
+        <label>UPLOAD QR CODE IMAGE</label>
+
+        <div class="qr-upload-area">
+
+            <div class="qr-upload-icon">
+                ◈
+            </div>
+
+            <h3>Upload Your QR Code</h3>
+
+            <p>
+                Select a QR code image to analyze its content
+                and identify potential threats.
+            </p>
+
+            <input
+                type="file"
+                id="qrImage"
+                name="qr_image"
+                accept="image/png,image/jpeg,image/jpg,image/webp"
+                required
+            >
+
+            <img
+                id="qrPreview"
+                class="qr-preview"
+                alt="QR Code Preview"
+            >
+
+        </div>
+
+        <button type="submit">
+            ANALYZE QR CODE →
+        </button>
 
     </form>
 
@@ -121,8 +187,11 @@
 {% if error %}
 
 <section class="bottom">
+
     <h3>INPUT ERROR</h3>
+
     <p>{{ error }}</p>
+
 </section>
 
 {% endif %}
@@ -138,11 +207,13 @@
     <div class="report-header">
 
         <div>
+
             <p class="report-label">
                 PHISHGUARD / ANALYSIS ENGINE
             </p>
 
             <h2>Security Scan Report</h2>
+
         </div>
 
         <span class="scan-status">
@@ -161,13 +232,19 @@
 
             <h3>{{ result.url }}</h3>
 
-        {% else %}
+        {% elif result.type == "message" %}
 
             <p class="section-label">ANALYZED MESSAGE</p>
 
             <h3 class="message-preview">
                 {{ result.message }}
             </h3>
+
+        {% elif result.type == "qr" %}
+
+            <p class="section-label">QR CODE CONTENT</p>
+
+            <h3>{{ result.qr_content }}</h3>
 
         {% endif %}
 
@@ -217,6 +294,65 @@
         </div>
 
     </div>
+
+    <!-- AI MODEL RESULT -->
+
+{% if result.ml_prediction is defined %}
+    <div class="report-divider"></div>
+
+    <div class="ai-result-section">
+
+        <div class="section-heading">
+
+            <h3>AI Model Analysis</h3>
+
+            <span>NAIVE BAYES MODEL</span>
+
+        </div>
+
+        <div class="ai-result-card">
+
+            <p class="section-label">
+                AI MODEL PREDICTION
+            </p>
+
+            <div class="ai-prediction
+                {% if result.ml_prediction == 'PHISHING' %}
+                    ai-danger
+                {% else %}
+                    ai-safe
+                {% endif %}">
+
+                {{ result.ml_prediction }}
+
+            </div>
+
+            <p class="section-label ai-confidence-label">
+                AI CONFIDENCE
+            </p>
+
+            <div class="ai-confidence-number">
+                {{ result.ml_confidence }}%
+            </div>
+
+            <div class="ai-confidence-track">
+
+                <div
+                    class="ai-confidence-fill"
+                    data-confidence="{{ result.ml_confidence }}">
+                </div>
+
+            </div>
+
+            <p class="score-caption">
+                Prediction confidence from the trained ML model
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
 
     <div class="report-divider"></div>
 
@@ -302,7 +438,7 @@
 
     </div>
 
-    <!-- URL FEATURES ONLY -->
+    <!-- URL FEATURES -->
 
     {% if result.type == "url" %}
 
@@ -341,11 +477,13 @@
     {% endif %}
 
     <p class="report-disclaimer">
-        Analysis is based on locally configured detection rules.
+        Analysis combines locally configured detection rules
+        and AI model predictions where available.
         A low risk score does not guarantee that a URL or message is safe.
+        AI confidence is not the same as real-world detection accuracy.
     </p>
 
-    <!-- PDF DOWNLOAD BUTTON -->
+    <!-- PDF DOWNLOAD -->
 
     <div class="pdf-download-section">
 
@@ -400,7 +538,7 @@
 
         <h2>{{ total_scans }}</h2>
 
-        <small>URLs and messages analyzed</small>
+        <small>URLs, messages and QR codes</small>
 
     </div>
 
@@ -414,9 +552,10 @@
 
     <p>
         PhishGuard examines URL characteristics,
-        suspicious keywords and message patterns
+        suspicious keywords, message patterns and QR code content
         to calculate a preliminary risk score.
-    </p>
+Its trained machine learning models provide URL,
+message and QR content predictions.    </p>
 
 </section>
 
@@ -430,59 +569,114 @@
 
 </footer>
 
-<!-- SCANNER SWITCHING -->
+<!-- SCANNER SWITCHING + QR PREVIEW -->
 
 <script>
 
 function showScanner(type) {
 
-    const urlScanner = document.getElementById("urlScanner");
+    const scanners = {
+        url: document.getElementById("urlScanner"),
+        message: document.getElementById("messageScanner"),
+        qr: document.getElementById("qrScanner")
+    };
 
-    const messageScanner = document.getElementById("messageScanner");
+    const tabs = {
+        url: document.getElementById("urlTab"),
+        message: document.getElementById("messageTab"),
+        qr: document.getElementById("qrTab")
+    };
 
-    const urlTab = document.getElementById("urlTab");
+    Object.values(scanners).forEach(function(scanner) {
+        scanner.style.display = "none";
+    });
 
-    const messageTab = document.getElementById("messageTab");
+    Object.values(tabs).forEach(function(tab) {
+        tab.classList.remove("active");
+    });
 
-    if (type === "url") {
+    scanners[type].style.display = "grid";
 
-        urlScanner.style.display = "flex";
+    tabs[type].classList.add("active");
 
-        messageScanner.style.display = "none";
+    document.getElementById("url").required = (type === "url");
 
-        urlTab.classList.add("active");
+    document.getElementById("message").required = (type === "message");
 
-        messageTab.classList.remove("active");
-
-        document.getElementById("url").required = true;
-
-        document.getElementById("message").required = false;
-
-    }
-
-    else {
-
-        urlScanner.style.display = "none";
-
-        messageScanner.style.display = "flex";
-
-        messageTab.classList.add("active");
-
-        urlTab.classList.remove("active");
-
-        document.getElementById("url").required = false;
-
-        document.getElementById("message").required = true;
-
-    }
-
+    document.getElementById("qrImage").required = (type === "qr");
 }
 
-// Risk score progress bar
+
+// QR IMAGE PREVIEW
+
+const qrInput = document.getElementById("qrImage");
+
+const qrPreview = document.getElementById("qrPreview");
+
+let qrPreviewURL = null;
+
+qrInput.addEventListener("change", function() {
+
+    const file = this.files[0];
+
+    if (qrPreviewURL) {
+        URL.revokeObjectURL(qrPreviewURL);
+        qrPreviewURL = null;
+    }
+
+    if (!file) {
+
+        qrPreview.style.display = "none";
+
+        qrPreview.removeAttribute("src");
+
+        return;
+    }
+
+    const allowedTypes = [
+        "image/png",
+        "image/jpeg",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+
+        alert("Please select a valid PNG, JPG or WEBP image.");
+
+        this.value = "";
+
+        qrPreview.style.display = "none";
+
+        return;
+    }
+
+    qrPreviewURL = URL.createObjectURL(file);
+
+    qrPreview.src = qrPreviewURL;
+
+    qrPreview.style.display = "block";
+
+});
+
+
+// RISK SCORE PROGRESS BAR
 
 document.querySelectorAll(".score-fill").forEach(function(bar) {
 
-    bar.style.width = bar.dataset.score + "%";
+    const score = Number(bar.dataset.score);
+
+    bar.style.width = Math.min(100, Math.max(0, score)) + "%";
+
+});
+
+
+// AI CONFIDENCE PROGRESS BAR
+
+document.querySelectorAll(".ai-confidence-fill").forEach(function(bar) {
+
+    const confidence = Number(bar.dataset.confidence);
+
+    bar.style.width = Math.min(100, Math.max(0, confidence)) + "%";
 
 });
 
