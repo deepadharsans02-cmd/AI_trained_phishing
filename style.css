@@ -828,3 +828,353 @@ footer {
 .auth-card input:focus {
     box-shadow: 0 0 10px rgba(0,191,255,0.12);
 }
+
+/* =====================================
+   PHISHGUARD - MULTI SCANNER TABS
+===================================== */
+
+.scanner-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 35px auto 0;
+    max-width: 700px;
+    flex-wrap: wrap;
+}
+
+.scanner-tabs .tab-btn {
+    width: auto;
+    min-width: 150px;
+    margin: 0;
+    padding: 13px 20px;
+    background: #142238;
+    color: #8c9bb5;
+    border: 1px solid #263b59;
+    border-radius: 7px;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    transition: 0.3s;
+}
+
+.scanner-tabs .tab-btn:hover,
+.scanner-tabs .tab-btn.active {
+    background: #007bff;
+    color: white;
+    border-color: #00bfff;
+    box-shadow: 0 0 15px rgba(0,191,255,0.15);
+}
+
+/* =====================================
+   QR CODE SCANNER
+===================================== */
+
+.qr-scanner {
+    margin: 40px auto 0;
+    max-width: 700px;
+    padding: 30px;
+    background: #111c30;
+    border: 1px solid #263b59;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.qr-upload-area {
+    padding: 35px 20px;
+    margin-top: 10px;
+    text-align: center;
+    background: #0b1424;
+    border: 2px dashed #315274;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.qr-upload-area:hover {
+    border-color: #00bfff;
+    background: #101e33;
+}
+
+.qr-upload-icon {
+    font-size: 45px;
+    color: #00bfff;
+    margin-bottom: 15px;
+}
+
+.qr-upload-area h3 {
+    color: #e8f0ff;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.qr-upload-area p {
+    color: #8295ae;
+    font-size: 12px;
+    margin-bottom: 18px;
+}
+
+.qr-upload-area input[type="file"] {
+    display: block;
+    max-width: 100%;
+    padding: 12px;
+    font-size: 12px;
+    background: #142238;
+    cursor: pointer;
+}
+
+.qr-preview {
+    display: none;
+    max-width: 220px;
+    max-height: 220px;
+    margin: 20px auto 0;
+    border: 1px solid #263b59;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.qr-scanner button[type="submit"] {
+    margin-top: 20px;
+}
+
+/* QR RESULT */
+
+.qr-result {
+    margin-top: 25px;
+    padding: 20px;
+    background: #142238;
+    border: 1px solid #263b59;
+    border-radius: 10px;
+}
+
+.qr-result h3 {
+    color: #00bfff;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.qr-result-content {
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* RESPONSIVE QR DESIGN */
+
+@media (max-width: 650px) {
+
+    .scanner-tabs {
+        gap: 8px;
+    }
+
+    .scanner-tabs .tab-btn {
+        flex: 1;
+        min-width: 0;
+        padding: 12px 8px;
+        font-size: 10px;
+    }
+
+    .qr-scanner {
+        padding: 20px;
+    }
+
+    .qr-upload-area {
+        padding: 25px 12px;
+    }
+
+}
+
+/* =====================================
+   PHISHGUARD - UNIFIED SCANNER ALIGNMENT
+===================================== */
+
+.scanner,
+.qr-scanner {
+    display: grid;
+    grid-template-columns: 125px minmax(0, 1fr) 220px;
+    align-items: center;
+    gap: 16px;
+    width: 90%;
+    max-width: 900px;
+    margin: 35px auto 0;
+    padding: 28px;
+    box-sizing: border-box;
+}
+
+/* Scanner labels */
+
+.scanner > label,
+.qr-scanner > label {
+    display: block;
+    width: 100%;
+    color: #aabbd2;
+    font-size: 12px;
+    line-height: 1.5;
+    font-weight: 600;
+    text-align: left;
+    overflow-wrap: break-word;
+}
+
+/* URL input and message textarea */
+
+.scanner input[type="text"],
+.scanner textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 14px;
+    box-sizing: border-box;
+    border: 1px solid #30425f;
+    border-radius: 7px;
+    background: #080e1b;
+    color: #e8f0ff;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+}
+
+.scanner textarea {
+    height: 110px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+/* Analyze buttons */
+
+.scanner > button,
+.qr-scanner > button {
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 14px 10px;
+    box-sizing: border-box;
+    align-self: center;
+}
+
+/* QR upload section */
+
+.qr-upload-area {
+    width: 100%;
+    min-width: 0;
+    min-height: 220px;
+    margin: 0;
+    padding: 25px 15px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.qr-upload-area input[type="file"] {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-top: 12px;
+}
+
+.qr-preview {
+    max-width: 180px;
+    max-height: 180px;
+    object-fit: contain;
+}
+
+/* =====================================
+   RESPONSIVE SCANNER ALIGNMENT
+===================================== */
+
+@media (max-width: 750px) {
+
+    .scanner,
+    .qr-scanner {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        width: 94%;
+        padding: 22px;
+    }
+
+    .scanner > label,
+    .qr-scanner > label {
+        margin-bottom: -5px;
+    }
+
+    .scanner input[type="text"],
+    .scanner textarea,
+    .scanner > button,
+    .qr-scanner > button {
+        width: 100%;
+    }
+
+    .qr-upload-area {
+        min-height: 190px;
+    }
+
+}
+
+/* =====================================
+   PHISHGUARD - AI MODEL RESULT
+===================================== */
+
+.ai-result-section {
+    margin-top: 25px;
+}
+
+.ai-result-card {
+    margin-top: 18px;
+    padding: 25px;
+    background: #0b1528;
+    border: 1px solid #263b59;
+    border-radius: 12px;
+}
+
+.ai-prediction {
+    display: inline-block;
+    margin: 12px 0 22px;
+    padding: 10px 20px;
+    border-radius: 7px;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.ai-danger {
+    color: #ff6464;
+    background: rgba(255, 70, 70, 0.12);
+    border: 1px solid rgba(255, 70, 70, 0.4);
+}
+
+.ai-safe {
+    color: #35df9b;
+    background: rgba(53, 223, 155, 0.10);
+    border: 1px solid rgba(53, 223, 155, 0.35);
+}
+
+.ai-confidence-label {
+    margin-top: 5px;
+}
+
+.ai-confidence-number {
+    margin: 10px 0;
+    color: #00c8ff;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+.ai-confidence-track {
+    width: 100%;
+    height: 9px;
+    overflow: hidden;
+    background: #1c2b42;
+    border-radius: 20px;
+}
+
+.ai-confidence-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #008cff, #00e0ff);
+    border-radius: 20px;
+    transition: width 0.8s ease;
+}
+
+.ai-result-card .score-caption {
+    margin-top: 12px;
+}
