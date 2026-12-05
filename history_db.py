@@ -37,14 +37,29 @@ def initialize_db():
         )
     """)
 
-    # ADD USER ID TO EXISTING DATABASE
+    # CHECK EXISTING COLUMNS
     cursor.execute("PRAGMA table_info(scan_history)")
     columns = [column[1] for column in cursor.fetchall()]
 
+    # ADD USER ID
     if "user_id" not in columns:
         cursor.execute("""
             ALTER TABLE scan_history
             ADD COLUMN user_id INTEGER REFERENCES users(id)
+        """)
+
+    # ADD AI PREDICTION
+    if "ml_prediction" not in columns:
+        cursor.execute("""
+            ALTER TABLE scan_history
+            ADD COLUMN ml_prediction TEXT
+        """)
+
+    # ADD AI CONFIDENCE
+    if "ml_confidence" not in columns:
+        cursor.execute("""
+            ALTER TABLE scan_history
+            ADD COLUMN ml_confidence REAL
         """)
 
     connection.commit()
@@ -96,25 +111,42 @@ def get_user_by_username(username):
     return user
 
 
-# SAVE USER SCAN
-def save_scan(scan_type, scanned_item, risk_score,
-              risk_level, user_id=None):
+# SAVE USER SCAN WITH AI DETAILS
+def save_scan(
+    scan_type,
+    scanned_item,
+    risk_score,
+    risk_level,
+    user_id=None,
+    ml_prediction=None,
+    ml_confidence=None
+):
 
     connection = get_connection()
     cursor = connection.cursor()
 
     cursor.execute("""
         INSERT INTO scan_history
-        (scan_type, scanned_item, risk_score,
-         risk_level, scan_date, user_id)
-        VALUES (?, ?, ?, ?, ?, ?)
+        (
+            scan_type,
+            scanned_item,
+            risk_score,
+            risk_level,
+            scan_date,
+            user_id,
+            ml_prediction,
+            ml_confidence
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         scan_type,
         scanned_item,
         risk_score,
         risk_level,
         datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        user_id
+        user_id,
+        ml_prediction,
+        ml_confidence
     ))
 
     connection.commit()
@@ -128,13 +160,16 @@ def get_history(user_id=None):
     cursor = connection.cursor()
 
     if user_id is None:
+
         cursor.execute("""
             SELECT id, scan_type, scanned_item,
                    risk_score, risk_level, scan_date
             FROM scan_history
             ORDER BY id DESC
         """)
+
     else:
+
         cursor.execute("""
             SELECT id, scan_type, scanned_item,
                    risk_score, risk_level, scan_date
@@ -149,23 +184,28 @@ def get_history(user_id=None):
     return records
 
 
-# GET INDIVIDUAL SCAN
+# GET INDIVIDUAL SCAN WITH AI DETAILS
 def get_scan_by_id(scan_id, user_id=None):
 
     connection = get_connection()
     cursor = connection.cursor()
 
     if user_id is None:
+
         cursor.execute("""
             SELECT id, scan_type, scanned_item,
-                   risk_score, risk_level, scan_date
+                   risk_score, risk_level, scan_date,
+                   ml_prediction, ml_confidence
             FROM scan_history
             WHERE id = ?
         """, (scan_id,))
+
     else:
+
         cursor.execute("""
             SELECT id, scan_type, scanned_item,
-                   risk_score, risk_level, scan_date
+                   risk_score, risk_level, scan_date,
+                   ml_prediction, ml_confidence
             FROM scan_history
             WHERE id = ? AND user_id = ?
         """, (scan_id, user_id))
@@ -185,4 +225,6 @@ if __name__ == "__main__":
     print("Users table: READY")
     print("Scan History: READY")
     print("User ID migration: READY")
+    print("AI Prediction column: READY")
+    print("AI Confidence column: READY")
     print("--------------------------------")
