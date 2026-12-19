@@ -5,78 +5,141 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>PhishGuard - Scan History</title>
+    <title>PhishGuard | Scan History</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 </head>
 
-<body>
+<body class="history-page">
 
-    <header>
-        <h1>PHISHGUARD</h1>
-        <p>Scan History</p>
-    </header>
+<header class="history-header">
 
-    <main class="container">
+    <div class="history-logo">
+        PHISH<span>GUARD</span>
+    </div>
 
-        <h2>Previous Scan Records</h2>
+    <div class="history-header-label">
+        SECURITY SCAN HISTORY
+    </div>
 
-        <a href="/" class="history-back">Back to Scanner</a>
+    <a href="{{ url_for('home') }}" class="history-btn">
+        BACK TO SCANNER
+    </a>
 
-        {% if records %}
+</header>
 
-        <div class="history-table-wrapper">
+<main class="container history-container">
 
-            <table class="history-table">
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Type</th>
-                        <th>Scanned Item</th>
-                        <th>Score</th>
-                        <th>Risk Level</th>
-                        <th>Date & Time</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                    {% for record in records %}
-
-                    <tr>
-                        <td>{{ record[0] }}</td>
-                        <td>{{ record[1] }}</td>
-                        <td>{{ record[2] }}</td>
-                        <td>{{ record[3] }}/100</td>
-                        <td>{{ record[4] }}</td>
-                        <td>{{ record[5] }}</td>
-
-                        <td>
-                            <a href="{{ url_for('download_history_report', scan_id=record[0]) }}"
-                               class="pdf-download-btn">
-                                Download PDF
-                            </a>
-                        </td>
-                    </tr>
-
-                    {% endfor %}
-
-                </tbody>
-
-            </table>
-
+    <div class="history-page-heading">
+        <div>
+            <p class="history-eyebrow">SECURITY ACTIVITY</p>
+            <h2>Previous Scan Records</h2>
+            <p class="history-description">
+                Review your previous URL, Message and QR security scans.
+            </p>
         </div>
 
-        {% else %}
-
-        <p>No scan history available.</p>
-
+        {% if records %}
+        <div class="history-count">
+            {{ records|length }} RECORDS
+        </div>
         {% endif %}
+    </div>
 
-    </main>
+    {% if records %}
+
+    <div class="history-table-wrapper">
+
+        <table class="history-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Scan Type</th>
+                    <th>Scanned Item</th>
+                    <th>Score</th>
+                    <th>Risk Level</th>
+                    <th>Date & Time</th>
+                    <th>Report</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+                    <td class="history-id">
+                        #{{ record[0] }}
+                    </td>
+
+                    <td>
+                        <span class="scan-type-badge">
+                            {{ record[1] }}
+                        </span>
+                    </td>
+
+                    <td class="scanned-item">
+                        {{ record[2] }}
+                    </td>
+
+                    <td class="history-score">
+                        {{ record[3] }}/100
+                    </td>
+
+                    <td>
+                        <span class="history-risk-badge
+                            risk-{{ record[4]|lower }}">
+                            {{ record[4] }}
+                        </span>
+                    </td>
+
+                    <td class="history-date">
+                        {{ record[5] }}
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('download_history_report', scan_id=record[0]) }}"
+                           class="pdf-download-btn history-pdf-btn">
+                            DOWNLOAD PDF
+                        </a>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="history-empty">
+
+        <div class="history-empty-icon">⌕</div>
+
+        <h3>No Scan History Available</h3>
+
+        <p>
+            Your completed security scans will appear here.
+        </p>
+
+        <a href="{{ url_for('home') }}" class="history-btn">
+            START SCANNING
+        </a>
+
+    </div>
+
+    {% endif %}
+
+    <div class="history-footer-note">
+        PHISHGUARD · OFFLINE SECURITY HISTORY
+    </div>
+
+</main>
 
 </body>
 </html>
