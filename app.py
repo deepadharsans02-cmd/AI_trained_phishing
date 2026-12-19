@@ -1,4 +1,3 @@
-
 from flask import (
     Flask, render_template, request,
     send_file, redirect, url_for, session
@@ -28,16 +27,23 @@ from ml_training.predict_model import (
     predict_message
 )
 
+# DATABASE IMPORTS
 from history_db import (
     initialize_db,
     save_scan,
     get_history,
     get_scan_by_id,
     create_user,
-    get_user_by_username
+    get_user_by_username,
+    get_dashboard_stats,
+    get_advanced_report_data
 )
 
-from pdf_report import generate_report
+# PDF REPORT IMPORTS
+from pdf_report import (
+    generate_report,
+    generate_advanced_report
+)
 
 
 app = Flask(__name__)
@@ -375,8 +381,6 @@ def home():
                     risk_level = risk["risk_level"]
                     reasons = risk["reasons"]
 
-                    # URL AI MODEL
-
                     ml_label, ml_probabilities = predict_url(qr_content)
 
                     ml_prediction = (
@@ -398,8 +402,6 @@ def home():
                     risk_level = detection["risk_level"]
                     keywords = detection["detected_keywords"]
                     reasons = detection["reasons"]
-
-                    # MESSAGE AI MODEL
 
                     ml_label, ml_probabilities = predict_message(qr_content)
 
@@ -448,14 +450,14 @@ def home():
                 scanned_item = qr_content
 
             save_scan(
-    scan_type,
-    scanned_item,
-    result["score"],
-    result["risk_level"],
-    session["user_id"],
-    result.get("ml_prediction"),
-    result.get("ml_confidence")
-)
+                scan_type,
+                scanned_item,
+                result["score"],
+                result["risk_level"],
+                session["user_id"],
+                result.get("ml_prediction"),
+                result.get("ml_confidence")
+            )
 
         except ValueError as e:
 
@@ -467,6 +469,63 @@ def home():
         error=error,
         total_scans=len(get_history(session["user_id"])),
         scan_type=scan_type
+    )
+
+
+# ==========================================
+# SECURITY ANALYTICS DASHBOARD
+# ==========================================
+
+@app.route("/dashboard")
+@login_required
+def dashboard():
+
+    stats = get_dashboard_stats(session["user_id"])
+
+    return render_template(
+        "dashboard.html",
+        stats=stats
+    )
+
+
+# ==========================================
+# ADVANCED SECURITY REPORT
+# ==========================================
+
+@app.route("/advanced-security-report")
+@login_required
+def advanced_security_report():
+
+    # GET CURRENT LOGGED-IN USER
+
+    user_id = session["user_id"]
+
+    username = session.get(
+        "username",
+        "PhishGuard User"
+    )
+
+    # GET USER-WISE SCAN RECORDS
+
+    records = get_advanced_report_data(user_id)
+
+    # GET DASHBOARD STATISTICS
+
+    stats = get_dashboard_stats(user_id)
+
+    # GENERATE ADVANCED PDF REPORT
+
+    filepath = generate_advanced_report(
+        username,
+        records,
+        stats
+    )
+
+    # DOWNLOAD PDF
+
+    return send_file(
+        filepath,
+        as_attachment=True
     )
 
 
@@ -510,13 +569,9 @@ def download_report():
         scanned_item = result["qr_content"]
 
 
-    # GET AI ANALYSIS
-
     ml_prediction = result.get("ml_prediction")
     ml_confidence = result.get("ml_confidence")
 
-
-    # GENERATE PDF WITH AI DETAILS
 
     filepath = generate_report(
         scan_type,
@@ -547,15 +602,15 @@ def download_history_report(scan_id):
         return "Scan record not found.", 404
 
     (
-    record_id,
-    scan_type,
-    scanned_item,
-    risk_score,
-    risk_level,
-    scan_date,
-    ml_prediction,
-    ml_confidence
-) = record
+        record_id,
+        scan_type,
+        scanned_item,
+        risk_score,
+        risk_level,
+        scan_date,
+        ml_prediction,
+        ml_confidence
+    ) = record
 
 
     # RECONSTRUCT DETECTION DETAILS
@@ -610,15 +665,15 @@ def download_history_report(scan_id):
     # GENERATE HISTORY PDF WITH AI DETAILS
 
     filepath = generate_report(
-    scan_type,
-    scanned_item,
-    risk_score,
-    risk_level,
-    keywords,
-    reasons,
-    ml_prediction,
-    ml_confidence
-)
+        scan_type,
+        scanned_item,
+        risk_score,
+        risk_level,
+        keywords,
+        reasons,
+        ml_prediction,
+        ml_confidence
+    )
 
     return send_file(filepath, as_attachment=True)
 
