@@ -4,17 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>PhishGuard | Security Portal</title>
-
-    <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
 <header>
-
     <div class="logo">PHISH<span>GUARD</span></div>
 
     <div class="status">
@@ -23,15 +19,24 @@
     </div>
 
     <div class="header-actions">
+
         <a href="{{ url_for('history') }}" class="history-btn">
             SCAN HISTORY
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="history-btn">
+            DASHBOARD
+        </a>
+
+        <a href="{{ url_for('advanced_security_report') }}" class="history-btn">
+            ADVANCED REPORT
         </a>
 
         <a href="{{ url_for('logout') }}" class="logout-btn">
             LOGOUT
         </a>
-    </div>
 
+    </div>
 </header>
 
 <main>
@@ -51,24 +56,18 @@
 
     <div class="scanner-tabs">
 
-        <button type="button"
-                class="tab-btn active"
-                id="urlTab"
-                onclick="showScanner('url')">
+        <button type="button" class="tab-btn active"
+                id="urlTab" onclick="showScanner('url')">
             URL SCANNER
         </button>
 
-        <button type="button"
-                class="tab-btn"
-                id="messageTab"
-                onclick="showScanner('message')">
+        <button type="button" class="tab-btn"
+                id="messageTab" onclick="showScanner('message')">
             MESSAGE SCANNER
         </button>
 
-        <button type="button"
-                class="tab-btn"
-                id="qrTab"
-                onclick="showScanner('qr')">
+        <button type="button" class="tab-btn"
+                id="qrTab" onclick="showScanner('qr')">
             QR SCANNER
         </button>
 
@@ -76,76 +75,49 @@
 
     <!-- URL SCANNER -->
 
-    <form class="scanner"
-          id="urlScanner"
-          method="POST">
+    <form class="scanner" id="urlScanner" method="POST">
 
-        <input type="hidden"
-               name="scan_type"
-               value="url">
+        <input type="hidden" name="scan_type" value="url">
 
         <label for="url">ENTER WEBSITE URL</label>
 
-        <input
-            type="text"
-            id="url"
-            name="url"
-            placeholder="https://example.com/login"
-            required
-        >
+        <input type="text" id="url" name="url"
+               placeholder="https://example.com/login" required>
 
-        <button type="submit">
-            ANALYZE URL →
-        </button>
+        <button type="submit">ANALYZE URL →</button>
 
     </form>
 
     <!-- MESSAGE SCANNER -->
 
-    <form class="scanner"
-          id="messageScanner"
-          method="POST"
-          style="display:none;">
+    <form class="scanner" id="messageScanner"
+          method="POST" style="display:none;">
 
-        <input type="hidden"
-               name="scan_type"
-               value="message">
+        <input type="hidden" name="scan_type" value="message">
 
         <label for="message">ENTER EMAIL OR MESSAGE</label>
 
-        <textarea
-            id="message"
-            name="message"
-            rows="5"
-            placeholder="Paste your suspicious email, SMS or WhatsApp message here..."
-            required
-        ></textarea>
+        <textarea id="message" name="message" rows="5"
+                  placeholder="Paste your suspicious email, SMS or WhatsApp message here..."
+                  required></textarea>
 
-        <button type="submit">
-            ANALYZE MESSAGE →
-        </button>
+        <button type="submit">ANALYZE MESSAGE →</button>
 
     </form>
 
     <!-- QR CODE SCANNER -->
 
-    <form class="qr-scanner"
-          id="qrScanner"
-          method="POST"
-          enctype="multipart/form-data"
+    <form class="qr-scanner" id="qrScanner"
+          method="POST" enctype="multipart/form-data"
           style="display:none;">
 
-        <input type="hidden"
-               name="scan_type"
-               value="qr">
+        <input type="hidden" name="scan_type" value="qr">
 
         <label>UPLOAD QR CODE IMAGE</label>
 
         <div class="qr-upload-area">
 
-            <div class="qr-upload-icon">
-                ◈
-            </div>
+            <div class="qr-upload-icon">◈</div>
 
             <h3>Upload Your QR Code</h3>
 
@@ -154,25 +126,16 @@
                 and identify potential threats.
             </p>
 
-            <input
-                type="file"
-                id="qrImage"
-                name="qr_image"
-                accept="image/png,image/jpeg,image/jpg,image/webp"
-                required
-            >
+            <input type="file" id="qrImage" name="qr_image"
+                   accept="image/png,image/jpeg,image/jpg,image/webp"
+                   required>
 
-            <img
-                id="qrPreview"
-                class="qr-preview"
-                alt="QR Code Preview"
-            >
+            <img id="qrPreview" class="qr-preview"
+                 alt="QR Code Preview">
 
         </div>
 
-        <button type="submit">
-            ANALYZE QR CODE →
-        </button>
+        <button type="submit">ANALYZE QR CODE →</button>
 
     </form>
 
@@ -187,11 +150,8 @@
 {% if error %}
 
 <section class="bottom">
-
     <h3>INPUT ERROR</h3>
-
     <p>{{ error }}</p>
-
 </section>
 
 {% endif %}
@@ -202,18 +162,13 @@
 
 <section class="scan-report">
 
-    <!-- REPORT HEADER -->
-
     <div class="report-header">
 
         <div>
-
             <p class="report-label">
                 PHISHGUARD / ANALYSIS ENGINE
             </p>
-
             <h2>Security Scan Report</h2>
-
         </div>
 
         <span class="scan-status">
@@ -229,21 +184,16 @@
         {% if result.type == "url" %}
 
             <p class="section-label">TARGET URL</p>
-
             <h3>{{ result.url }}</h3>
 
         {% elif result.type == "message" %}
 
             <p class="section-label">ANALYZED MESSAGE</p>
-
-            <h3 class="message-preview">
-                {{ result.message }}
-            </h3>
+            <h3 class="message-preview">{{ result.message }}</h3>
 
         {% elif result.type == "qr" %}
 
             <p class="section-label">QR CODE CONTENT</p>
-
             <h3>{{ result.qr_content }}</h3>
 
         {% endif %}
@@ -263,25 +213,18 @@
             </div>
 
             <div class="score-track">
-
-                <div
-                    class="score-fill"
-                    data-score="{{ result.score }}">
+                <div class="score-fill"
+                     data-score="{{ result.score }}">
                 </div>
-
             </div>
 
-            <p class="score-caption">
-                Calculated risk score
-            </p>
+            <p class="score-caption">Calculated risk score</p>
 
         </div>
 
         <div class="classification-panel">
 
-            <p class="section-label">
-                RISK CLASSIFICATION
-            </p>
+            <p class="section-label">RISK CLASSIFICATION</p>
 
             <div class="risk-badge">
                 {{ result.risk_level }}
@@ -297,24 +240,20 @@
 
     <!-- AI MODEL RESULT -->
 
-{% if result.ml_prediction is defined %}
+    {% if result.ml_prediction is defined %}
+
     <div class="report-divider"></div>
 
     <div class="ai-result-section">
 
         <div class="section-heading">
-
             <h3>AI Model Analysis</h3>
-
             <span>NAIVE BAYES MODEL</span>
-
         </div>
 
         <div class="ai-result-card">
 
-            <p class="section-label">
-                AI MODEL PREDICTION
-            </p>
+            <p class="section-label">AI MODEL PREDICTION</p>
 
             <div class="ai-prediction
                 {% if result.ml_prediction == 'PHISHING' %}
@@ -336,12 +275,9 @@
             </div>
 
             <div class="ai-confidence-track">
-
-                <div
-                    class="ai-confidence-fill"
-                    data-confidence="{{ result.ml_confidence }}">
+                <div class="ai-confidence-fill"
+                     data-confidence="{{ result.ml_confidence }}">
                 </div>
-
             </div>
 
             <p class="score-caption">
@@ -361,13 +297,8 @@
     <div class="indicator-section">
 
         <div class="section-heading">
-
             <h3>Detection Reasons</h3>
-
-            <span>
-                {{ result.reasons|length }} INDICATORS
-            </span>
-
+            <span>{{ result.reasons|length }} INDICATORS</span>
         </div>
 
         {% if result.reasons %}
@@ -375,15 +306,9 @@
             {% for reason in result.reasons %}
 
             <div class="indicator-row">
-
                 <span class="indicator-icon">!</span>
-
                 <p>{{ reason }}</p>
-
-                <span class="indicator-status">
-                    DETECTED
-                </span>
-
+                <span class="indicator-status">DETECTED</span>
             </div>
 
             {% endfor %}
@@ -405,13 +330,8 @@
     <div class="keyword-section">
 
         <div class="section-heading">
-
             <h3>Keyword Intelligence</h3>
-
-            <span>
-                {{ result.keywords|length }} MATCHES
-            </span>
-
+            <span>{{ result.keywords|length }} MATCHES</span>
         </div>
 
         {% if result.keywords %}
@@ -420,9 +340,7 @@
 
                 {% for keyword in result.keywords %}
 
-                    <span class="keyword-tag">
-                        {{ keyword }}
-                    </span>
+                    <span class="keyword-tag">{{ keyword }}</span>
 
                 {% endfor %}
 
@@ -447,13 +365,10 @@
     <details class="feature-details">
 
         <summary>
-
             <span>Feature Extraction</span>
-
             <span class="feature-count">
                 {{ result.features|length }} FEATURES
             </span>
-
         </summary>
 
         <div class="feature-grid">
@@ -461,11 +376,8 @@
             {% for name, value in result.features.items() %}
 
                 <div class="feature-item">
-
                     <span>{{ name }}</span>
-
                     <strong>{{ value }}</strong>
-
                 </div>
 
             {% endfor %}
@@ -503,13 +415,9 @@
 <section class="cards">
 
     <div class="card">
-
         <p>SYSTEM STATUS</p>
-
         <h2 class="green">ACTIVE</h2>
-
         <small>Offline detection engine</small>
-
     </div>
 
     <div class="card">
@@ -519,13 +427,11 @@
         {% if result %}
 
             <h2>{{ result.score }} / 100</h2>
-
             <small>{{ result.risk_level }}</small>
 
         {% else %}
 
             <h2>-- / 100</h2>
-
             <small>Awaiting scan</small>
 
         {% endif %}
@@ -533,13 +439,9 @@
     </div>
 
     <div class="card">
-
         <p>TOTAL SCANS</p>
-
         <h2>{{ total_scans }}</h2>
-
         <small>URLs, messages and QR codes</small>
-
     </div>
 
 </section>
@@ -554,8 +456,9 @@
         PhishGuard examines URL characteristics,
         suspicious keywords, message patterns and QR code content
         to calculate a preliminary risk score.
-Its trained machine learning models provide URL,
-message and QR content predictions.    </p>
+        Its trained machine learning models provide URL,
+        message and QR content predictions.
+    </p>
 
 </section>
 
@@ -564,9 +467,7 @@ message and QR content predictions.    </p>
 <!-- FOOTER -->
 
 <footer>
-
     PHISHGUARD © 2026 | OFFLINE SECURITY PORTAL
-
 </footer>
 
 <!-- SCANNER SWITCHING + QR PREVIEW -->
@@ -595,14 +496,15 @@ function showScanner(type) {
         tab.classList.remove("active");
     });
 
+    if (type === "qr") {
+    scanners[type].style.display = "flex";
+} else {
     scanners[type].style.display = "grid";
-
+}
     tabs[type].classList.add("active");
 
     document.getElementById("url").required = (type === "url");
-
     document.getElementById("message").required = (type === "message");
-
     document.getElementById("qrImage").required = (type === "qr");
 }
 
@@ -610,7 +512,6 @@ function showScanner(type) {
 // QR IMAGE PREVIEW
 
 const qrInput = document.getElementById("qrImage");
-
 const qrPreview = document.getElementById("qrPreview");
 
 let qrPreviewURL = null;
@@ -625,11 +526,8 @@ qrInput.addEventListener("change", function() {
     }
 
     if (!file) {
-
         qrPreview.style.display = "none";
-
         qrPreview.removeAttribute("src");
-
         return;
     }
 
@@ -644,16 +542,13 @@ qrInput.addEventListener("change", function() {
         alert("Please select a valid PNG, JPG or WEBP image.");
 
         this.value = "";
-
         qrPreview.style.display = "none";
 
         return;
     }
 
     qrPreviewURL = URL.createObjectURL(file);
-
     qrPreview.src = qrPreviewURL;
-
     qrPreview.style.display = "block";
 
 });
