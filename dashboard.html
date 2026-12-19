@@ -1,0 +1,771 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PhishGuard | Security Analytics</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 10% 5%, rgba(0, 123, 255, 0.16), transparent 35%),
+        radial-gradient(ellipse at 90% 85%, rgba(0, 191, 255, 0.10), transparent 35%),
+        linear-gradient(135deg, #050b18, #0a1830 55%, #071020);
+    background-attachment: fixed;
+    color: #ffffff;
+    min-height: 100vh;
+}
+
+/* HEADER */
+
+header {
+    background: rgba(8, 20, 40, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    border-bottom: 1px solid rgba(80, 170, 255, 0.22);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.25);
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #ffffff;
+    letter-spacing: 1.5px;
+}
+
+.logo span {
+    color: #20baff;
+    text-shadow: 0 0 15px rgba(32, 186, 255, 0.35);
+}
+
+nav {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    color: #c8d8ed;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 11px 15px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(120, 180, 255, 0.12);
+    border-radius: 9px;
+    transition: all 0.3s ease;
+}
+
+nav a:hover {
+    color: #ffffff;
+    transform: translateY(-2px);
+    background: rgba(25, 135, 230, 0.18);
+    border-color: rgba(60, 180, 255, 0.4);
+    box-shadow: 0 5px 18px rgba(0, 130, 255, 0.12);
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    width: 90%;
+    max-width: 1250px;
+    margin: 48px auto;
+}
+
+/* HEADING */
+
+.heading {
+    position: relative;
+    padding: 5px 0 20px;
+    margin-bottom: 28px;
+}
+
+.heading h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+    background: linear-gradient(90deg, #ffffff, #75caff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.heading p {
+    color: #a7bad3;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ADVANCED REPORT */
+
+.report-section {
+    position: relative;
+    overflow: hidden;
+    background:
+        linear-gradient(
+            120deg,
+            rgba(27, 103, 170, 0.28),
+            rgba(20, 44, 78, 0.65)
+        );
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(75, 180, 255, 0.35);
+    border-radius: 20px;
+    padding: 32px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    box-shadow:
+        0 18px 45px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.report-info h2 {
+    font-size: 21px;
+    margin-bottom: 10px;
+    color: #eaf6ff;
+}
+
+.report-info p {
+    color: #b2c6df;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.report-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, #129ff0, #0870d9);
+    color: #ffffff;
+    text-decoration: none;
+    padding: 15px 24px;
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.4px;
+    transition: 0.3s ease;
+    text-align: center;
+    border: 1px solid rgba(130, 210, 255, 0.30);
+    box-shadow: 0 8px 25px rgba(0, 120, 255, 0.25);
+}
+
+.report-btn:hover {
+    background: linear-gradient(135deg, #20baff, #087de8);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(0, 145, 255, 0.35);
+}
+
+/* STATISTICS GRID */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 145px;
+    background:
+        linear-gradient(
+            145deg,
+            rgba(35, 65, 100, 0.55),
+            rgba(13, 30, 54, 0.72)
+        );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(120, 180, 255, 0.19);
+    padding: 25px;
+    border-radius: 17px;
+    box-shadow:
+        0 15px 35px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.045);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.stat-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #20baff, transparent);
+    opacity: 0.9;
+}
+
+.stat-card:hover {
+    transform: translateY(-6px);
+    background: rgba(31, 66, 105, 0.72);
+    border-color: rgba(65, 185, 255, 0.48);
+    box-shadow: 0 18px 40px rgba(0, 100, 200, 0.13);
+}
+
+.stat-card h3 {
+    font-size: 12px;
+    color: #b5c9e2;
+    margin-bottom: 16px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.stat-card h2 {
+    font-size: 34px;
+    color: #20a4f3;
+    font-weight: 700;
+    text-shadow: 0 0 18px rgba(32, 164, 243, 0.15);
+}
+
+.stat-card.phishing {
+    border-color: rgba(255, 91, 104, 0.23);
+}
+
+.stat-card.phishing::before {
+    background: linear-gradient(90deg, transparent, #ff6578, transparent);
+}
+
+.stat-card.phishing h2 {
+    color: #ff6578;
+}
+
+.stat-card.safe {
+    border-color: rgba(53, 211, 154, 0.23);
+}
+
+.stat-card.safe::before {
+    background: linear-gradient(90deg, transparent, #35d39a, transparent);
+}
+
+.stat-card.safe h2 {
+    color: #35d9a2;
+}
+
+/* CHART GRID */
+
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.chart-card {
+    background:
+        linear-gradient(
+            145deg,
+            rgba(31, 56, 88, 0.66),
+            rgba(12, 28, 51, 0.78)
+        );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(120, 180, 255, 0.20);
+    border-radius: 19px;
+    padding: 29px;
+    min-width: 0;
+    box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: border-color 0.25s ease;
+}
+
+.chart-card:hover {
+    border-color: rgba(55, 175, 255, 0.38);
+}
+
+.chart-card h2 {
+    font-size: 17px;
+    margin-bottom: 27px;
+    padding-bottom: 16px;
+    color: #e5f2ff;
+    border-bottom: 1px solid rgba(120, 180, 255, 0.12);
+}
+
+/* PIE CHART */
+
+.pie-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 28px;
+    padding: 5px 0 10px;
+}
+
+.pie-chart {
+    width: 180px;
+    height: 180px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    position: relative;
+    background: conic-gradient(
+        #ff5b68 0deg 230deg,
+        #35d39a 230deg 360deg
+    );
+    border: none;
+    box-shadow:
+        0 0 30px rgba(0, 145, 255, 0.13),
+        0 10px 25px rgba(0, 0, 0, 0.20);
+}
+
+/* DONUT INNER CIRCLE */
+
+.pie-chart::after {
+    content: "";
+    position: absolute;
+    width: 105px;
+    height: 105px;
+    background: #10223c;
+    border: none;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.2);
+}
+.legend p {
+    margin: 17px 0;
+    color: #d1e0f1;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.red {
+    background: #ff5b68;
+    box-shadow: 0 0 10px rgba(255, 91, 104, 0.35);
+}
+
+.green {
+    background: #35d39a;
+    box-shadow: 0 0 10px rgba(53, 211, 154, 0.35);
+}
+
+/* BAR CHART */
+
+.bar-item {
+    margin-bottom: 30px;
+}
+
+.bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: #d1e0f1;
+    font-size: 13px;
+}
+
+.bar-track {
+    width: 100%;
+    height: 13px;
+    background: rgba(75, 105, 145, 0.35);
+    border: 1px solid rgba(120, 180, 255, 0.14);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #087be8, #20c4ff);
+    border-radius: 10px;
+    transition: width 0.8s ease;
+    box-shadow: 0 0 15px rgba(32, 186, 255, 0.35);
+}
+
+/* EMPTY MESSAGE */
+
+.empty-message {
+    color: #9aafc9;
+    text-align: center;
+    padding: 45px 15px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px dashed rgba(120, 180, 255, 0.18);
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* FOOTER */
+
+footer {
+    text-align: center;
+    padding: 28px 15px;
+    margin-top: 35px;
+    color: #8298b4;
+    font-size: 11px;
+    border-top: 1px solid rgba(100, 160, 230, 0.18);
+    background: rgba(5, 12, 25, 0.55);
+    letter-spacing: 1px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 850px) {
+    header {
+        justify-content: center;
+    }
+
+    nav {
+        justify-content: center;
+    }
+
+    .container {
+        width: 92%;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .container {
+        width: 92%;
+        margin: 30px auto;
+    }
+
+    .heading h1 {
+        font-size: 25px;
+        line-height: 1.3;
+    }
+
+    .report-section {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 23px;
+    }
+
+    .report-btn {
+        width: 100%;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card {
+        min-height: 125px;
+        padding: 17px;
+    }
+
+    .stat-card h3 {
+        font-size: 11px;
+    }
+
+    .stat-card h2 {
+        font-size: 27px;
+    }
+
+    .charts-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .chart-card {
+        padding: 21px;
+    }
+
+    .pie-area {
+        flex-direction: column;
+    }
+
+    nav {
+        gap: 5px;
+        justify-content: center;
+    }
+
+    nav a {
+        font-size: 10px;
+        padding: 9px;
+    }
+}
+
+@media (max-width: 360px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <div class="logo">
+        PHISH<span>GUARD</span>
+    </div>
+
+    <nav>
+        <a href="{{ url_for('home') }}">HOME</a>
+        <a href="{{ url_for('history') }}">SCAN HISTORY</a>
+        <a href="{{ url_for('dashboard') }}">DASHBOARD</a>
+        <a href="{{ url_for('logout') }}">LOGOUT</a>
+    </nav>
+
+</header>
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Security Analytics Dashboard</h1>
+        <p>Overview of your PhishGuard security scan activities.</p>
+    </div>
+
+    <!-- ADVANCED SECURITY REPORT -->
+
+    <div class="report-section">
+
+        <div class="report-info">
+
+            <h2>Advanced Security Report</h2>
+
+            <p>
+                Generate a detailed security analysis report
+                containing scan statistics, AI predictions,
+                risk analysis and scan history.
+            </p>
+
+        </div>
+
+        <a
+            href="{{ url_for('advanced_security_report') }}"
+            class="report-btn">
+            DOWNLOAD ADVANCED REPORT
+        </a>
+
+    </div>
+
+    <!-- STATISTICS CARDS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Scans</h3>
+            <h2>{{ stats.total_scans }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>URL Scans</h3>
+            <h2>{{ stats.url_scans }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>Message Scans</h3>
+            <h2>{{ stats.message_scans }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <h3>QR Scans</h3>
+            <h2>{{ stats.qr_scans }}</h2>
+        </div>
+
+        <div class="stat-card phishing">
+            <h3>Phishing Detected</h3>
+            <h2>{{ stats.phishing_detected }}</h2>
+        </div>
+
+        <div class="stat-card safe">
+            <h3>Safe Detected</h3>
+            <h2>{{ stats.safe_detected }}</h2>
+        </div>
+
+    </div>
+
+    <!-- CHARTS -->
+
+    <div class="charts-grid">
+
+        <!-- PIE CHART -->
+
+        <div class="chart-card">
+
+            <h2>Phishing vs Safe Analysis</h2>
+
+            {% if stats.phishing_detected + stats.safe_detected > 0 %}
+
+            <div class="pie-area">
+
+                <div
+                    class="pie-chart"
+                    id="pieChart"
+                    data-phishing="{{ stats.phishing_detected }}"
+                    data-safe="{{ stats.safe_detected }}">
+                </div>
+
+                <div class="legend">
+
+                    <p>
+                        <span class="dot red"></span>
+                        Phishing: {{ stats.phishing_detected }}
+                    </p>
+
+                    <p>
+                        <span class="dot green"></span>
+                        Safe: {{ stats.safe_detected }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <p class="empty-message">
+                No AI prediction data available yet.
+            </p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- BAR CHART -->
+
+        <div class="chart-card">
+
+            <h2>Scan Type Analysis</h2>
+
+            <div class="bar-item">
+
+                <div class="bar-label">
+                    <span>URL Scans</span>
+                    <span>{{ stats.url_scans }}</span>
+                </div>
+
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         data-count="{{ stats.url_scans }}">
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="bar-item">
+
+                <div class="bar-label">
+                    <span>Message Scans</span>
+                    <span>{{ stats.message_scans }}</span>
+                </div>
+
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         data-count="{{ stats.message_scans }}">
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="bar-item">
+
+                <div class="bar-label">
+                    <span>QR Scans</span>
+                    <span>{{ stats.qr_scans }}</span>
+                </div>
+
+                <div class="bar-track">
+                    <div class="bar-fill"
+                         data-count="{{ stats.qr_scans }}">
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    PHISHGUARD | OFFLINE SECURITY ANALYTICS SYSTEM
+</footer>
+
+<script>
+
+/* =====================================
+   DONUT CHART CALCULATION
+===================================== */
+
+const pieChart = document.getElementById("pieChart");
+
+if (pieChart) {
+
+    const phishing = Number(pieChart.dataset.phishing) || 0;
+    const safe = Number(pieChart.dataset.safe) || 0;
+
+    const total = phishing + safe;
+
+    if (total > 0) {
+
+        const phishingDegrees = (phishing / total) * 360;
+
+        pieChart.style.background = `
+            conic-gradient(
+                from -90deg,
+                #ff5b68 0deg ${phishingDegrees}deg,
+                #35d39a ${phishingDegrees}deg 360deg
+            )
+        `;
+
+    }
+}
+
+/* =====================================
+   BAR CHART CALCULATION
+===================================== */
+
+const bars = document.querySelectorAll(".bar-fill");
+
+let maximum = 0;
+
+bars.forEach(function(bar) {
+
+    const count = Number(bar.dataset.count);
+
+    if (count > maximum) {
+        maximum = count;
+    }
+
+});
+
+bars.forEach(function(bar) {
+
+    const count = Number(bar.dataset.count);
+
+    let percentage = 0;
+
+    if (maximum > 0) {
+        percentage = (count / maximum) * 100;
+    }
+
+    bar.style.width = percentage + "%";
+
+});
+
+</script>
+
+</body>
+</html>
