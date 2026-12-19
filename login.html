@@ -5,26 +5,34 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>PhishGuard - Secure Login</title>
+    <title>PhishGuard | Secure Login</title>
 
     <link rel="stylesheet"
-    href="{{ url_for('static', filename='style.css') }}">
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
-<body>
+<body class="auth-page">
 
-<header>
+<header class="auth-header">
+
     <div class="logo">PHISH<span>GUARD</span></div>
+
     <div class="status">
-        <span class="dot"></span> OFFLINE SECURITY SYSTEM
+        <span class="dot"></span>
+        OFFLINE SECURITY SYSTEM
     </div>
+
 </header>
 
 <main class="auth-container">
 
     <div class="auth-card">
 
-        <div class="auth-brand">◈ PHISHGUARD SECURITY</div>
+        <div class="auth-top-icon">◈</div>
+
+        <div class="auth-brand">
+            PHISHGUARD SECURITY
+        </div>
 
         <h2>Welcome Back</h2>
 
@@ -33,8 +41,12 @@
             Login to continue.
         </p>
 
+        <div class="auth-divider"></div>
+
         {% if error %}
-        <div class="auth-error">{{ error }}</div>
+        <div class="auth-error">
+            {{ error }}
+        </div>
         {% endif %}
 
         <form method="POST">
@@ -87,8 +99,9 @@
 
             </div>
 
-            <button type="submit">
+            <button type="submit" class="auth-submit-btn">
                 LOGIN TO PHISHGUARD
+                <span>→</span>
             </button>
 
         </form>
@@ -100,11 +113,16 @@
             </a>
         </p>
 
+        <div class="auth-security-note">
+            <span class="auth-security-dot"></span>
+            Your security session is protected locally.
+        </div>
+
     </div>
 
 </main>
 
-<footer>
+<footer class="auth-footer">
     PHISHGUARD | OFFLINE DIGITAL SECURITY SYSTEM
 </footer>
 
@@ -143,4 +161,3 @@ function togglePassword(inputId, button) {
 
 </body>
 </html>
-    
